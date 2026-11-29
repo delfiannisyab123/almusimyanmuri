@@ -258,3 +258,56 @@ overlay.addEventListener("click", () => {
     menuToggle.querySelector("i").classList.remove("fa-xmark");
 
 });
+
+/*==============================
+GALLERY SLIDER
+==============================*/
+
+const galleryTrack = document.querySelector(".gallery-track");
+const gallerySlides = document.querySelectorAll(".gallery-slide");
+const galleryDots = document.querySelector(".gallery-dots");
+let slideIndex = 0;
+
+gallerySlides.forEach((_, i) => {
+
+    const dot = document.createElement("button");
+
+    dot.type = "button";
+    dot.className = "gallery-dot" + (i === 0 ? " active" : "");
+    dot.addEventListener("click", () => goToSlide(i));
+
+    galleryDots.appendChild(dot);
+
+});
+
+function goToSlide(i){
+
+    slideIndex = (i + gallerySlides.length) % gallerySlides.length;
+
+    galleryTrack.style.transform = `translateX(-${slideIndex * 100}%)`;
+
+    document.querySelectorAll(".gallery-dot").forEach((dot, n) => {
+        dot.classList.toggle("active", n === slideIndex);
+    });
+
+}
+
+document.querySelector(".gallery-btn.prev")
+    .addEventListener("click", () => goToSlide(slideIndex - 1));
+
+document.querySelector(".gallery-btn.next")
+    .addEventListener("click", () => goToSlide(slideIndex + 1));
+
+/* Geser pakai jari di HP */
+let touchStartX = 0;
+
+galleryTrack.addEventListener("touchstart", e => {
+    touchStartX = e.touches[0].clientX;
+});
+
+galleryTrack.addEventListener("touchend", e => {
+    const diff = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(diff) > 50){
+        goToSlide(slideIndex + (diff < 0 ? 1 : -1));
+    }
+});
